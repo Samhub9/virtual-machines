@@ -49,3 +49,5 @@ mysql -u root -e "USE ospos; source /var/www/html/app/Database/database.sql;"
 # first time login for first data migration
 curl -s -b /tmp/jar -c /tmp/jar -d "username=admin" -d "password=pointofsale" -d "honeypot="   http://localhost/login -o /dev/null -w "Login result: %{http_code} %{redirect_url}\n"
 rm -f /tmp/jar
+
+mysql -u root -e "USE ospos; sorce /tep/ospos_data.sql;"

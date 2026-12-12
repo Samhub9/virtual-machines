@@ -43,6 +43,11 @@ source "qemu" "suasploitable-ospos" {
 build {
     sources = ["source.qemu.suasploitable-ospos"]
 
+    provisioner "file" {
+      source = ["file/ospos/ospos_data.sql"]
+      destination = "/temp/"
+    }
+
     provisioner "shell" {
         execute_command = "echo '${var.ssh_password}' | sudo -S env {{ .Vars }} {{ .Path }}"
         inline          = ["echo installer works", "hostnamectl"]
