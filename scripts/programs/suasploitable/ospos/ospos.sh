@@ -3,6 +3,8 @@
 # Set hostname
 echo "127.0.0.1       ospos.suaseclab.de" >> /etc/hosts
 
+DB_PASSWORD=${openssl rand -hex 16}
+
 # Install Apache
 apt-get install -y apache2
 
@@ -21,15 +23,18 @@ unzip /tmp/opensourcepos.3.4.1.5f395d.zip -d /var/www/html
 mysql -u root -e "CREATE DATABASE ospos CHARACTER
 SET utf8mb4 COLLATE utf8mb4_unicode_ci";
 
-mysql -u root -e "CREATE USER 'ospos'@'%' IDENTIFIED BY 'pointofsale'; GRANT ALL PRIVILEGES ON ospos.* TO 'ospos'@'%'; FLUSH PRIVILEGES;"
-
+mysql -u root -e "CREATE USER 'ospos'@'%' IDENTIFIED BY '${DB_PASSWORD}'; GRANT ALL PRIVILEGES ON ospos.* TO 'ospos'@'%'; FLUSH PRIVILEGES;"
 
 # setting db user and pass in .env
 sed -i -e "/^database\.\(default\|development\)\.username/s/'admin'/'ospos'/" /var/www/html/.env
+sed -i -e "/^database\.\(default\|development\)\.password/s/'pointofsale'/'$DB_PASSWORD'/" /var/www/html/.env
 
 # setting hashkey in .env
 KEY=$(openssl rand -hex 32)
 sed -i "s/^encryption.key = ''/encryption.key = 'hex2bin:$KEY'/" /var/www/html/.env
+
+chown root:www-data /var/wwww/html/.env
+chmod 640 /var/www/html/.env
 
 # installing php modules
 apt-get install -y php libapache2-mod-php php-mysql php-gd php-bcmath php-intl php-mbstring php-curl php-xml
