@@ -52,4 +52,14 @@ INSERT INTO `ospos_sales_taxes` VALUES (1,7,1,1,0,'DE-VAT',15.9800,3.0400,1,'VAT
 
 INSERT INTO `ospos_stock_locations` VALUES (2,'Warehouse',0),(3,'Warehouse',1),(4,'Alex,Miller',0),(5,'Warehouse',0);
 
+INSERT INTO `ospos_suppliers` VALUES (5,'Schmidt Handels GmbH','Schmidt Wholesale','SUP-0001','DE112233445',0,0),(6,'Schmidt Handels GmbH','Weber Wholesale','SUP-001','DE112233445',0,0),(101,'M&uuml;ller Lebensmittel GmbH','',NULL,'',0,0),(102,'Weber Getr&auml;nkehandel','',NULL,'',0,0),(103,'Fischer B&uuml;robedarf GmbH','',NULL,'',0,0),(104,'Becker Haushaltswaren','',NULL,'',0,0);
+
+INSERT INTO `ospos_tax_categories` VALUES (1,'STANDARD',1,0),(2,'REDUCED',2,0);
+
+INSERT INTO `ospos_tax_codes` VALUES (1,'DE19','German VAT 19%','Schmalkalden','Thuringia',0),(2,'DE7','German VAT 7%','Schmalkalden','Thuringia',0);
+
+INSERT INTO `ospos_tax_jurisdictions` VALUES (1,'Germany','DE-VAT',0,'Finanzamt',1,0,0);
+
+INSERT INTO `ospos_tax_rates` VALUES (1,1,1,1,19.0000,0),(2,2,2,1,7.0000,0);
+
 SET FOREIGN_KEY_CHECKS=1;
