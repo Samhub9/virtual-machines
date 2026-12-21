@@ -3,9 +3,24 @@
 CREATE TRIGGER ospos_negative_giftcard
 AFTER INSERT ON ospos_sales_payments
 FOR EACH ROW
-UPDATE ospos_giftcards g
-SET g.giftcard_number = CONCAT(g.giftcard_number, LEFT(MD5(RAND()), 6))
-WHERE g.giftcard_number = SUBSTRING_INDEX(NEW.payment_type, ':', -1)
+UPDATE ospos_giftcards
+SET giftcard_number = CONCAT(giftcard_number, '*', LEFT(MD5(RAND()), 6))
+WHERE giftcard_number = SUBSTRING_INDEX(NEW.payment_type, ':', -1)
     AND NEW.payment_amount < 0
     AND NEW.payment_type LIKE 'Gift Card:%'
-    AND g.giftcard_number REGEXP '^[0-9]+$';
+    AND giftcard_number NOT LIKE '%*%';
+
+
+-- Vulnerability observer: Bulk Edit Mass Assignment
+
+CREATE TRIGGER ospos_bulk_edit
+BEFORE UPDATE ON ospos_items
+FOR EACH ROW
+SET NEW.item_number = IF(NEW.deleted=1 AND OLD.deleted=0
+                        AND NEW.low_sell_item_id=0
+                        AND (SELECT SUM(quantity) FROM ospos_item_quantities WHERE item_id=NEW.item_id) > 0,
+                        CONCAT(IFNULL(NEW.item_number, ''), '_BE'),
+                        NEW.item_number),
+    NEW.low_sell_item_id = IF(NEW.deleted=1 AND OLD.deleted=0, NEW.low_sell_item_id, 0);
+
+    UPDATE ospos_items SET low_sell_item_id=0;
