@@ -9,3 +9,18 @@ WHERE giftcard_number = SUBSTRING_INDEX(NEW.payment_type, ':', -1)
     AND NEW.payment_amount < 0
     AND NEW.payment_type LIKE 'Gift Card:%'
     AND giftcard_number NOT LIKE '%*%';
+
+
+-- Vulnerability observer: Bulk Edit Mass Assignment
+
+CREATE TRIGGER ospos_bulk_edit
+BEFORE UPDATE ON ospos_items
+FOR EACH ROW
+SET NEW.item_number = IF(NEW.deleted=1 AND OLD.deleted=0
+                        AND NEW.low_sell_item_id=0
+                        AND (SELECT SUM(quantity) FROM ospos_item_quantities WHERE item_id=NEW.item_id) > 0,
+                        CONCAT(IFNULL(NEW.item_number, ''), '_BE'),
+                        NEW.item_number),
+    NEW.low_sell_item_id = IF(NEW.deleted=1 AND OLD.deleted=0, NEW.low_sell_item_id, 0);
+
+    UPDATE ospos_items SET low_sell_item_id=0;
