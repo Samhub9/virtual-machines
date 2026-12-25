@@ -33,6 +33,9 @@ sed -i -e "/^database\.\(default\|development\)\.password/s/'pointofsale'/'$DB_P
 KEY=$(openssl rand -hex 32)
 sed -i "s/^encryption.key = ''/encryption.key = 'hex2bin:$KEY'/" /var/www/html/.env
 
+# setting CI Environment to Production
+sed -i "s/^CI_ENVIRONMENT = development/CI_ENVIRONMENT = production/" / var/www/html/.env
+
 chown root:www-data /var/wwww/html/.env
 chmod 640 /var/www/html/.env
 
