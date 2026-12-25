@@ -4,7 +4,7 @@ CREATE TRIGGER ospos_negative_giftcard
 AFTER INSERT ON ospos_sales_payments
 FOR EACH ROW
 UPDATE ospos_giftcards
-SET giftcard_number = CONCAT(giftcard_number, '*', LEFT(MD5(RAND()), 6))
+SET giftcard_number = CONCAT(giftcard_number, '*', 'FLAG')
 WHERE giftcard_number = SUBSTRING_INDEX(NEW.payment_type, ':', -1)
     AND NEW.payment_amount < 0
     AND NEW.payment_type LIKE 'Gift Card:%'
@@ -16,11 +16,24 @@ WHERE giftcard_number = SUBSTRING_INDEX(NEW.payment_type, ':', -1)
 CREATE TRIGGER ospos_bulk_edit
 BEFORE UPDATE ON ospos_items
 FOR EACH ROW
-SET NEW.item_number = IF(NEW.deleted=1 AND OLD.deleted=0
-                        AND NEW.low_sell_item_id=0
-                        AND (SELECT SUM(quantity) FROM ospos_item_quantities WHERE item_id=NEW.item_id) > 0,
-                        CONCAT(IFNULL(NEW.item_number, ''), '_BE'),
-                        NEW.item_number),
-    NEW.low_sell_item_id = IF(NEW.deleted=1 AND OLD.deleted=0, NEW.low_sell_item_id, 0);
+SET NEW.item_number = IF(NEW.deleted = 1 AND OLD.deleted = 0
+                AND NEW.low_sell_item_id = 0
+                AND (SELECT SUM(quantity) FROM ospos_item_quantities WHERE item_id = NEW.item_id) > 0,
+                CONCAT(IFNULL(NEW.item_number, ''), '_FLAG'),
+                NEW.item_number),
+    NEW.low_sell_item_id = IF(NEW.deleted = 1 AND OLD.deleted = 0, NEW.low_sell_item_id, 0);
 
-    UPDATE ospos_items SET low_sell_item_id=0;
+UPDATE ospos_items SET low_sell_item_id = 0;
+
+
+-- Vulnerability observer: Empty Password
+
+CREATE TRIGGER ospos_empty_password
+AFTER UPDATE ON ospos_employees
+FOR EACH ROW
+UPDATE ospos_people
+SET last_name = CONCAT(last_name, "FLAG")
+WHERE person_id = NEW.person_id
+    AND NEW.password <> OLD.password
+    AND ENCRYPT(CHAR(0), NEW.password) = NEW.password
+    AND last_name NOT LIKE CONCAT('%', "FLAG");
