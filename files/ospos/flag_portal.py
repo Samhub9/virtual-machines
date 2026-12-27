@@ -13,7 +13,7 @@ FLAGS = [
     ("Negative gift card payment", "CTF{SSamrPd}"),
     ("Bulk edit mass assignment", "CTF{haS32jaRli}"),
     ("Employee with empty password", "CTF{1012}"),
-    ("Stored XSS leaks employee data", "CTF{stored_xss_leaks_employee_data}"),
+    ("Stored XSS leaks employee data", "CTF{1112AbhishekPallaPkehsihbA2111}"),
     ("IDOR: change another account's password", "CTF{ehcsroP5686363727f605}"),
     ("New admin account creation", "CTF{536b7f6f6974}"),
 ]
