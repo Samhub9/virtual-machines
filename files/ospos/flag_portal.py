@@ -2,12 +2,17 @@
 
 #OSPOS flag submission portal
 import pymysql
+import http.server
 
 #Database login details
 DB_HOST = "localhost"
 DB_USER = "flag_tracker_user"
 DB_PASS = "__REPLACED_AT_BUILD_TIME__"
 DB_NAME = "flag_tracker"
+
+#Address
+PORTAL_HOST = "0.0.0.0"
+PORTAL_PORT = 8083
 
 FLAGS = [
     ("Negative gift card payment", "CTF{SSamrPd}"),
@@ -40,7 +45,7 @@ def init_db():
             captured TINYINT(1) NOT NULL DEFAULT 0,
             captured_at DATETIME NULL
             )
-    """)    
+    """)
 
     for name, flag_value in FLAGS:
         db_query(
@@ -48,6 +53,37 @@ def init_db():
                 (name, flag_value)
         )
 
+#Build the web page
+def build_page():
+    all_flags = db_query("SELECT * FROM flags ORDER BY id")
+
+    total = len(all_flags)
+    captured = sum(f["captured"] for f in all_flags)
+
+    html = f"""<!doctype html>
+<title>Flag Tracker</title>
+<h2>Flag tracker</h2>
+
+<p><b>{captured} / {total}</b> flags captured</p>
+"""
+    return html
+
+#Answer the browser request
+class PortalHandler(http.server.BaseHTTPRequestHandler):
+    def send_page(self, body, status=200):
+        self.send_response(status)
+        self.send_header("Content-Type", "text/html")
+        self.end_headers()
+        self.wfile.write(body.encode())
+
+    def do_GET(self):
+        if self.path == '/':
+            self.send_page(build_page())
+        else :
+            self.send_page("not found", status=404)
+
 #Start
 if __name__ == "__main__":
-    init_db() 
+    init_db()
+    print(f"Flag portal listening on http://{PORTAL_HOST}:{PORTAL_PORT}/")
+    http.server.HTTPServer((PORTAL_HOST,PORTAL_PORT), PortalHandler).serve_forever()
