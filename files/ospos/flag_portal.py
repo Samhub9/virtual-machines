@@ -3,6 +3,7 @@
 #OSPOS flag submission portal
 import pymysql
 import http.server
+import urllib.parse
 
 #Database login details
 DB_HOST = "localhost"
@@ -53,8 +54,21 @@ def init_db():
                 (name, flag_value)
         )
 
+#Check submitted flags and return message
+def check_flag(text):
+    rows = db_query("SELECT * FROM flags WHERE BINARY flag_value = %s", (text,))
+    if not rows:
+        return "Invalid flag"
+
+    flag = rows[0]
+    if flag["captured"]:
+        return f"Already captured: {flag['name']}"
+
+    db_query("UPDATE flags SET captured = 1, captured_at = NOW() WHERE id = %s", (flag["id"],))
+    return f"Correct! Flag captured: {flag['name']}"
+
 #Build the web page
-def build_page():
+def build_page(message=""):
     all_flags = db_query("SELECT * FROM flags ORDER BY id")
 
     total = len(all_flags)
@@ -63,6 +77,12 @@ def build_page():
     html = f"""<!doctype html>
 <title>Flag Tracker</title>
 <h2>Flag tracker</h2>
+
+<form method="post" action="/check">
+    <input type="text" name="flag" placeholder="Enter flag" size="50">
+    <button type="submit">Submit</button>
+</form>
+<p>{message}</p>
 
 <p><b>{captured} / {total}</b> flags captured</p>
 """
@@ -80,6 +100,16 @@ class PortalHandler(http.server.BaseHTTPRequestHandler):
         if self.path == '/':
             self.send_page(build_page())
         else :
+            self.send_page("not found", status=404)
+
+    def do_POST(self):
+        if self.path == '/check':
+            length = int(self.headers.get("Content-Length", 0))
+            data = self.rfile.read(length).decode()
+            form = urllib.parse.parse_qs(data)
+            text = form.get("flag", [""])[0].strip()
+            self.send_page(build_page(check_flag(text)))
+        else:
             self.send_page("not found", status=404)
 
 #Start
