@@ -76,6 +76,11 @@ def build_page(message=""):
 
     html = f"""<!doctype html>
 <title>Flag Tracker</title>
+<style>
+    body {{ font-family: sans-serif; max-width: 700px; margin: 40px auto; background: #eef4fb; }}
+    h2, b {{color: #1a56a0; }}
+    button {{ background: #1a56a0; color: white; border: none; padding: 5px 12px; }}
+</style>
 <h2>Flag tracker</h2>
 
 <form method="post" action="/check">
