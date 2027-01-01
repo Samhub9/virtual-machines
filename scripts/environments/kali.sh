@@ -42,6 +42,36 @@ chmod a+x /opt/tcp_client
 # Create crontab entry
 (crontab -l 2>/dev/null; echo "* * * * * /opt/tcp_client") | crontab -
 
+# Install the OSPOS exploit server (PyInstaller binary — no Python source on this image) till line 75
+GECKODRIVER_VERSION="0.37.1"
+GECKODRIVER_SHA256="e815130ea95983e162ae91843b48d3a3ce991735635fce83a647afde21e09f7e"
+curl -L -o /tmp/geckodriver.tar.gz "https://github.com/mozilla/geckodriver/releases/download/v${GECKODRIVER_VERSION}/geckodriver-v${GECKODRIVER_VERSION}-linux64.tar.gz"
+echo "${GECKODRIVER_SHA256}  /tmp/geckodriver.tar.gz" | sha256sum -c -
+tar -xzf /tmp/geckodriver.tar.gz -C /usr/local/bin geckodriver
+chmod 755 /usr/local/bin/geckodriver
+rm -f /tmp/geckodriver.tar.gz
+
+python -m venv /opt/ospos-build-venv
+source /opt/ospos-build-venv/bin/activate
+pip install selenium pyinstaller
+
+pyinstaller --onefile --distpath /opt/dist --workpath /tmp/build --specpath /tmp/spec --name exploit_server /tmp/exploit_server.py
+pyinstaller --onefile --distpath /opt/dist --workpath /tmp/build --specpath /tmp/spec --name auto_login --hidden-import selenium.webdriver.chrome.webdriver --hidden-import selenium.webdriver.firefox.webdriver --hidden-import selenium.webdriver.edge.webdriver --hidden-import selenium.webdriver.ie.webdriver --hidden-import selenium.webdriver.safari.webdriver --hidden-import selenium.webdriver.webkitgtk.webdriver /tmp/auto_login.py
+
+deactivate
+
+mv /opt/dist/exploit_server /home/laboratory/exploit_server
+mv /opt/dist/auto_login /home/laboratory/auto_login
+chown laboratory:laboratory /home/laboratory/exploit_server /home/laboratory/auto_login
+chmod 755 /home/laboratory/exploit_server /home/laboratory/auto_login
+
+rm -f /tmp/exploit_server.py /tmp/auto_login.py
+rm -rf /tmp/build /tmp/spec /opt/dist /opt/ospos-build-venv
+
+mkdir -p /home/laboratory/Desktop
+mv /tmp/ospos_crack_lab.html /home/laboratory/Desktop/ospos_crack_lab.html
+chown laboratory:laboratory /home/laboratory/Desktop/ospos_crack_lab.html
+
 ## Install SUASecLab CA cert
 
 # Operating system

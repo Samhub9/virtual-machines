@@ -123,6 +123,97 @@
             document.getElementById('hint2').classList.toggle('open');
         })
 
+        function onHashInput() {
+            const raw = document.getElementById('raw-hash').value.trim()
+            const slider = document.getElementById('split-slider');
+            const preview = document.getElementById('hash-preview');
+
+            const dollarPositions = [];
+            for (let i = 0; i < raw.length; i++)
+                if (raw[i] === '$')
+                    dollarPositions.push(i);
+            
+            if(dollarPositions.length < 3){
+                preview.textContent = raw || 'paste a hash above';
+                slider.max = 1;
+                slider.value = 1;
+                document.getElementById('step2-card').classList.add('locked');
+                document.getElementById('step3-card').classList.add('locked');
+                return;
+            }
+
+            document.getElementById('step2-card').classList.remove('locked');
+            document.getElementById('step3-card').classList.remove('locked');
+
+            const prefixEnd = dollarPositions[2] + 1;
+            const tail = raw.slice(prefixEnd);
+            slider.max = Math.max(1, tail.length - 1);
+            if (parseInt(slider.value,10) > slider.max) 
+                slider.value = Math.floor(slider.max/2);
+        }
+
+        document.getElementById('raw-hash').addEventListener('input', onHashInput);
+
+        function renderSplit() {
+            const raw = document.getElementById('raw-hash').value.trim();
+            const dollarPositions = [];
+            for (let i = 0; i < raw.length; i++) 
+                if (raw[i] === '$')
+                    dollarPositions.push(i);
+                if (dollarPositions.length < 3) return;
+
+                const prefixEnd = dollarPositions[2] + 1;
+                const prefix = raw.slice(0, prefixEnd);
+                const tail = raw.slice(prefixEnd);
+                const cut = parseInt(document.getElementById('split-slider').value,10);
+
+                const saltPart = tail.slice(0,cut);
+                const hashPart = tail.slice(cut);
+
+                document.getElementById('hash-preview').innerHTML = 
+                `<span>${prefix}</span><strong>${saltPart}</strong><span>${hashPart}</span>`;
+                document.getElementById('slider-count').textContent = 
+                `salt: ${saltPart.length} / hash: ${hashPart.length} chars`;
+        }
+
+        document.getElementById('split-slider').addEventListener('input',renderSplit);
+
+        function tryPassword(pw) {
+            const raw = document.getElementById('raw-hash').value.trim();
+            const result = document.getElementById('result');
+            if (!pw) { result.innerHTML = '<div>Enter a password first.</div>;'; return;}
+            if (!raw) {result.innerHTML = '<div>Paste the stolen hash in Step 1 first.</div>'; return;}
+
+            const dollarPositions = [];
+            for (let i = 0; i < raw.length; i++)
+                if (raw[i] === '$') 
+                    dollarPositions.push(i);
+            const prefixEnd = dollarPositions[2] + 1;
+            const prefix = raw.slice(0, prefixEnd);
+            const tail = raw.slice(prefixEnd);
+            const cut = parseInt(document.getElementById('split-slider').value,10);
+            const saltGuess = tail.slice(0, cut);
+
+            const saltString = prefix + saltGuess + '$';
+            let computed;
+            try {
+                computed = dcodeIO.bcrypt.hashSync(pw, saltString);
+            } catch(e){
+                result.innerHTML = `<div>Couldn't compute a hash this split point (${e.message}). That'sa signal about Step 2, not about the password.</div>`;
+                return;
+            }
+
+            if (computed == raw){
+                result.innerHTML = `<div class="verdict-match">MATCH - the password is "${pw}"</div>`;
+            } else {
+                result.innerHTML = `<div class="verdict-nomatch">no match for "${pw}"</div>`;
+            }
+        }
+
+        document.getElementById('try-guess-btn').addEventListener('click', () => {
+            tryPassword(document.getElementById('custom-guess').value);
+        })
+
     </script>
     </body>   
 </html>
