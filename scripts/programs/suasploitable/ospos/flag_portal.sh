@@ -18,3 +18,7 @@ python3 -m pip install pymysql --target /opt/flag_portal --no-deps --break-syste
 
 chown root:root /opt/flag_portal/flag_portal.py
 chmod 700 /opt/flag_portal/flag_portal.py
+
+mv /tmp/flag_portal.service /etc/systemd/system/flag_portal.service
+systemctl daemon-reload
+systemctl enable --now flag_portal.service

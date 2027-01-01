@@ -1,0 +1,11 @@
+[Unit]
+Description=CTF Flag Tracker Portal
+After=network.target mariadb.service
+
+[Service]
+ExecStart=/usr/bin/python3 /opt/flag_portal/flag_portal.py
+Restart=on-failure
+User=root
+
+[Install]
+WantedBy=multi-user.target
