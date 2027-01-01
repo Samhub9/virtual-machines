@@ -21,8 +21,7 @@ if __name__ == "__main__":
     # Collect and output all flags
     # It is assumed that flags are unique, if this is not the case, the flag is only created once
     result = set()
-    result.update(readFile("bash", "build-kali/flags.txt"))
-    result.update(readFile("suasploitable", "build-suasploitable-basic/flags.txt"))
+    result.update(readFile("suasploitable","build-suasploitable-ospos/flags.txt"))
     result = list(result)
     result.sort()
     print(result)
