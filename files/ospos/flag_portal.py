@@ -16,12 +16,14 @@ PORTAL_HOST = "0.0.0.0"
 PORTAL_PORT = 8083
 
 FLAGS = [
-    ("Negative gift card payment", "CTF{SSamrPd}"),
-    ("Bulk edit mass assignment", "CTF{haS32jaRli}"),
-    ("Employee with empty password", "CTF{1012}"),
-    ("Stored XSS leaks employee data", "CTF{1112AbhishekPallaPkehsihbA2111}"),
-    ("IDOR: change another account's password", "CTF{ehcsroP5686363727f605}"),
-    ("New admin account creation", "CTF{536b7f6f6974}"),
+    ("Empty Password", "FLAG{AkshitSingh}"),
+    ("Bulk Edit: unauthorized mass price change", "FLAG{SamarthPrasad}"),
+    ("Gift Card", "FLAG{23SahilRaj}"),
+    ("Admin CSRF", "FLAG{1112AbhishekPal}"),
+    ("SQL Injection in OSPOS", "FLAG{$2y$10$8bxItY2mu2Ydyv./eT2MXuW3bIV4MIe8LQw5Jg7o2Q8jaVSV.1VLq}"),
+    ("Stored XSS leaks employee data", "FLAG{26ShreshthSharma}"),
+    ("IDOR", "FLAG{Porsche}"),
+    ("IDOR Bonus Flag", "FLAG{Bonus19pointofsalejansenxEKJho.XvncmnxkBtyAgA.}"),
 ]
 
 #Connect to the database
@@ -121,4 +123,4 @@ class PortalHandler(http.server.BaseHTTPRequestHandler):
 if __name__ == "__main__":
     init_db()
     print(f"Flag portal listening on http://{PORTAL_HOST}:{PORTAL_PORT}/")
-    http.server.HTTPServer((PORTAL_HOST,PORTAL_PORT), PortalHandler).serve_forever()
+    http.server.ThreadingHTTPServer((PORTAL_HOST,PORTAL_PORT), PortalHandler).serve_forever()
